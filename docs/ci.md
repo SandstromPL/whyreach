@@ -4,7 +4,7 @@ When integration tests against a Compose stack fail in CI, the log usually says 
 
 The steps never change the job's result: the tests' failure stays the job's failure, whatever whyreach finds.
 
-> **Version:** the example pins whyreach **v0.2.0**, the release CI mode ships in.
+> **Version:** the example pins whyreach **v0.2.1**, the latest release. CI mode ships from v0.2.0.
 
 ## The example (GitHub Actions)
 
@@ -39,7 +39,7 @@ jobs:
         if: failure()
         shell: bash
         env:
-          WHYREACH_VERSION: 0.2.0
+          WHYREACH_VERSION: 0.2.1
         run: |
           case "$(uname -m)" in
             x86_64) arch=amd64 ;;

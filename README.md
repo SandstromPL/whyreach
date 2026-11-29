@@ -40,7 +40,7 @@ WR007  localhost inside worker is worker itself, not api
   …
 ```
 
-> **Status: v0.2.** Linux with Docker Engine, and **Windows through WSL2** (Docker Engine in the distro, or Docker Desktop's WSL integration): [docs/wsl2.md](docs/wsl2.md). v0.2 also adds six causes (`localhost` that means IPv6 too, an internal network, a Docker subnet that takes a VPN's or a LAN's range, a silent drop, the host's firewall, a stale container address) and [CI mode](docs/ci.md). Docker Desktop on macOS and native Windows builds come later ([INITIAL.md §3.7](INITIAL.md)).
+> **Status: v0.2.** Linux with Docker Engine, and **Windows through WSL2** (Docker Engine in the distro, or Docker Desktop's WSL integration): [docs/wsl2.md](docs/wsl2.md). v0.2 also adds six causes (`localhost` that means IPv6 too, an internal network, a Docker subnet that takes a VPN's or a LAN's range, a silent drop, the host's firewall, a stale container address) and [CI mode](docs/ci.md). Docker Desktop on macOS and native Windows builds come later ([INITIAL.md §3.7](INITIAL.md)). v0.2.1 fixes what a check against 15 real broken setups from Stack Overflow, the Docker forums and GitHub issues found: a wrong cause at high confidence, a missed one, and fixes that pointed through the host when another container was meant ([docs/research/real-cases.md](docs/research/real-cases.md)).
 
 ## Install
 
@@ -49,7 +49,7 @@ You need Linux on amd64 or arm64, Docker Engine, and access to the Docker socket
 Download the archive for your machine and `checksums.txt` from the [releases page](https://github.com/SandstromPL/whyreach/releases), check the checksum, and put the binary on your `PATH`:
 
 ```bash
-VERSION=0.2.0 ARCH=amd64   # or ARCH=arm64; uname -m says x86_64 for amd64, aarch64 for arm64
+VERSION=0.2.1 ARCH=amd64   # or ARCH=arm64; uname -m says x86_64 for amd64, aarch64 for arm64
 curl -fsSLO "https://github.com/SandstromPL/whyreach/releases/download/v${VERSION}/whyreach_${VERSION}_linux_${ARCH}.tar.gz"
 curl -fsSLO "https://github.com/SandstromPL/whyreach/releases/download/v${VERSION}/checksums.txt"
 sha256sum --ignore-missing -c checksums.txt
@@ -216,17 +216,17 @@ whyreach mcp serve
 
 ## In CI
 
-When integration tests against a Compose stack fail in CI, whyreach can say why. [docs/ci.md](docs/ci.md) has three GitHub Actions steps to copy after your tests. They run only after a failure, install a pinned release (the example pins v0.2.0, the release CI mode ships in) and check its checksum, and diagnose the connections you list, looking inside the containers through probe containers, so the job needs only the Docker access it has for Compose. Each diagnosis goes to the job log, the job summary and an artifact, redacted unless the repository is private. The steps never change the job's result.
+When integration tests against a Compose stack fail in CI, whyreach can say why. [docs/ci.md](docs/ci.md) has three GitHub Actions steps to copy after your tests. They run only after a failure, install a pinned release (the example pins v0.2.1) and check its checksum, and diagnose the connections you list, looking inside the containers through probe containers, so the job needs only the Docker access it has for Compose. Each diagnosis goes to the job log, the job summary and an artifact, redacted unless the repository is private. The steps never change the job's result.
 
 ## As a container
 
 There's an image too, for when you'd rather not install the binary:
 
 ```bash
-docker run --rm -i --network host --pid host -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/sandstrompl/whyreach:0.2.0 mcp serve
+docker run --rm -i --network host --pid host -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/sandstrompl/whyreach:0.2.1 mcp serve
 ```
 
-For Claude Code: `claude mcp add whyreach -- docker run --rm -i --network host --pid host -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/sandstrompl/whyreach:0.2.0 mcp serve`. Pass a command instead of `mcp serve` to use the CLI the same way.
+For Claude Code: `claude mcp add whyreach -- docker run --rm -i --network host --pid host -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/sandstrompl/whyreach:0.2.1 mcp serve`. Pass a command instead of `mcp serve` to use the CLI the same way.
 
 - **`--network host`** puts whyreach in the host's network namespace, where it sees the host's interfaces, listening sockets and connections. Without it, the host's side can't be seen from the container, and whyreach reports those checks as unsupported rather than mistake the container for the host.
 - **`--pid host`** lets whyreach read the containers' listening sockets. Without it, whyreach reports those reads as unsupported, and causes that depend on listeners drop to lower confidence.
