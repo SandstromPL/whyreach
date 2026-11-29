@@ -161,6 +161,12 @@ whyreach's agent named 22 of the 27 causes and the shell agent 21. whyreach's ag
 
 The method was fixed before the first run, in v0.1, over 21 scenarios. For v0.2 it ran again over 27, with the six new causes added to the list both agents choose from; these are that run's numbers. The per-scenario results, the raw data and the caveats are in [docs/research/agent-benchmark.md](docs/research/agent-benchmark.md): one model, one run each, and stand-in servers that are easier to read than real applications. To run it yourself, use `make lab-bench`; it needs Docker, `bwrap` and the `claude` CLI.
 
+## On real broken setups
+
+The benchmark's scenarios come from whyreach's own rule list. To see how it does on problems people actually had, broken setups were picked at random from Stack Overflow, the Docker forums and GitHub issues, labelled with the fix their authors confirmed, and rebuilt from the question alone. Of the 64 threads looked at, 15 made it to a run. Most of the others weren't connection failures or couldn't be rebuilt, and 10 were on platforms whyreach doesn't support yet.
+
+On those 15, v0.2.0 named the confirmed cause in 13. It named no cause in one and a wrong one at high confidence in another, and its fix matched the confirmed one in 8 and partly in 3. v0.2.1 fixes what the check found. On the same 15 cases it then names all 15, which checks the fixes rather than measuring accuracy again. The method, the cases and the caveats are in [docs/research/real-cases.md](docs/research/real-cases.md); `make lab-realcases` runs them.
+
 ## What whyreach may do
 
 whyreach is read-only. It never changes containers, networks, routes, firewall rules, DNS or files, apart from its own config, state and data directories. It reads Docker's API through an allowlist of endpoints, reads listening sockets from `/proc`, and makes bounded DNS lookups and TCP connects. A connect closes at once and never sends data. Docker socket access is equivalent to root, so this guarantee comes from whyreach's own code, not from operating-system permissions.
@@ -249,6 +255,7 @@ make lab-desktop  # the same lab, with whyreach told it talks to Docker Desktop:
 make lab-root   # the same lab as root, where whyreach enters network namespaces itself (asks for your sudo password)
 make lab-agent  # a headless agent diagnoses each lab scenario through MCP (needs the claude CLI)
 make lab-bench  # the agent benchmark: a sandboxed shell-only agent against a whyreach-only one (needs the claude CLI and bwrap)
+make lab-realcases  # the real-case check: broken setups from Stack Overflow, the Docker forums and GitHub issues (test/realcases)
 make release-snapshot  # the release archives and checksums in dist/, publishing nothing
 ```
 

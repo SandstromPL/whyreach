@@ -5,7 +5,7 @@ Thanks for helping. whyreach is small on purpose: it answers one question, "why 
 ## Before you start
 
 - **Open an issue first** for anything bigger than a small fix: a new rule, a new platform, a new MCP tool, or a change to how whyreach behaves.
-- **Supported today:** Linux with Docker Engine. Windows through WSL2, and Docker Desktop on macOS and Windows, are on the roadmap ([INITIAL.md §3.7](INITIAL.md)). Keep code portable anyway.
+- **Supported today:** Linux with Docker Engine, and Windows through WSL2 (from v0.2: [docs/wsl2.md](docs/wsl2.md)). Docker Desktop on macOS, native Windows builds and Docker Desktop for Linux are on the roadmap ([INITIAL.md §3.7](INITIAL.md)). Keep code portable anyway.
 - **Out of scope:** Kubernetes, eBPF, packet capture, parsing firewall rules, TLS and HTTP checks, fixing problems for the user, telemetry, and any LLM call inside whyreach.
 - **The design** is in [INITIAL.md](INITIAL.md), and the decisions behind it are in [docs/adr](docs/adr). If your change and INITIAL.md disagree, update one of them in the same pull request.
 
@@ -38,6 +38,7 @@ make build test
 | `make lab-root` | The same lab as root, through the containers' network namespaces | sudo (it asks). Only the test binaries run as root |
 | `make lab-agent` | A headless agent diagnoses each scenario through whyreach's MCP tools | Docker and the `claude` CLI. A few cents a run on Claude Haiku |
 | `make lab-bench` | The [agent benchmark](docs/research/agent-benchmark.md) | Docker, `claude` and `bwrap`. About 15 minutes and $0.13 |
+| `make lab-realcases` | The [real-case check](docs/research/real-cases.md): broken setups from Stack Overflow, the Docker forums and GitHub issues, rebuilt in `test/realcases` | Docker and the cases' official images, pulled beforehand (it never pulls). About 5 minutes |
 | `make golden` | Refreshes the golden files after an intended change in output | Go |
 | `make release-snapshot` | Builds the release archives in `dist/`, publishing nothing | Network (it downloads goreleaser) |
 

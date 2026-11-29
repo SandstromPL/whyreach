@@ -6,7 +6,7 @@
 
 - [ ] `make build test lint`
 - [ ] `make lab` (needed when behaviour changes; CI doesn't run it)
-- [ ] `make lab-root` or `make lab-agent`, if relevant
+- [ ] `make lab-root`, `make lab-agent` or `make lab-realcases`, if relevant
 
 ## Checklist
 
